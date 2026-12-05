@@ -9,6 +9,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+import legacy_redactor
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -139,21 +140,28 @@ def parse_legacy(data, selected):
             continue
         event(events, by_id[sid], e.get('timestamp'), 'tool_event', category(e.get('tool_name', '')),
               normalized_status(e.get('status')), evidence='legacy_extraction')
+        events[-1]['legacy_metadata'] = e.copy()
     return events
 
 
-def write_output(out, events, source, skipped):
+def write_output(out, events, source, skipped, old_events, scanned_files=1):
     if out.exists():
         raise ValueError('输出目录已存在；请指定一个新的目录，避免覆盖文件。')
     out.mkdir(parents=True)
     payload = {'schema_version': '1.0', 'source_type': source,
                'coverage': {'unrecognized_records': skipped,
-                            'limitations': ['仅包含所选文件中可识别的事件', '不包含消息正文、命令、代码、URL或人的内心判断',
+                            'limitations': ['仅包含所选文件中可识别的事件', '不包含消息正文、完整命令、代码或人的内心判断；包含旧工具的来源、链接和检索词',
                                             '时间顺序不代表因果，缺失事件不等于未发生',
                                             '旧工具状态是启发式判断' if source == 'legacy' else '工具结果状态仅记录显式错误，其余为未知']},
                'sessions': sorted(set(e['session'] for e in events)), 'events': events}
     encoded = json.dumps(payload, ensure_ascii=False, indent=2)
     (out / 'events.json').write_text(encoded + '\n', encoding='utf-8')
+    (out / 'trace_events_redacted.json').write_text(json.dumps(old_events, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    try:
+        summary = legacy_redactor.render_markdown(old_events, scanned_files, len({e['session_hash'] for e in old_events}))
+    except KeyError:
+        summary = '# 工具调用摘要\n\n既有输入缺少生成旧版统计所需的字段；原有事件已逐项保留在 JSON 中，不能补造缺失值。\n'
+    (out / 'trace_summary.md').write_text(summary, encoding='utf-8')
     template = (ROOT / 'scripts' / 'timeline.html').read_text(encoding='utf-8')
     # Escape HTML-significant characters even though all fields are whitelisted.
     embedded = encoded.replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
@@ -161,7 +169,7 @@ def write_output(out, events, source, skipped):
     print(f'已生成 {len(events)} 条事件，{len(payload["sessions"])} 个会话：{out}')
     if skipped:
         print(f'未识别或跳过 {skipped} 条记录；请核对覆盖情况。')
-    print('分享前请参与者检查 events.json、timeline.html 及手写备注。')
+    print('分享前请参与者检查全部文件，包括检索词、链接、时间和手写备注。')
 
 
 def main():
@@ -175,7 +183,8 @@ def main():
     old.add_argument('--output', required=True, type=Path)
     raw = sub.add_parser('raw', help='在本机处理明确选择的原始会话')
     raw.add_argument('--input', required=True, type=Path)
-    raw.add_argument('--format', required=True, choices=('codex', 'claude'))
+    raw.add_argument('--format', required=True, choices=('codex', 'claude', 'opencode'))
+    raw.add_argument('--domain-only', action='store_true', help='沿用旧工具选项，仅保留目标链接域名')
     raw.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
     if args.mode == 'list':
@@ -188,11 +197,34 @@ def main():
     if args.mode == 'legacy':
         if any(not re.fullmatch(r'[a-fA-F0-9]{8}', s) for s in args.session) or len(set(args.session)) != len(args.session):
             raise ValueError('会话 ID 应为互不重复的 8 位十六进制值。')
-        events = parse_legacy(read_legacy(args.input), args.session)
-        write_output(args.output, events, 'legacy', 0)
+        data = read_legacy(args.input)
+        events = parse_legacy(data, args.session)
+        old_events = [e for e in data if str(e['session_hash']) in args.session]
+        write_output(args.output, events, 'legacy', 0, old_events)
     else:
-        events, skipped = parse_raw(args.input, args.format)
-        write_output(args.output, events, args.format, skipped)
+        parser_fn = {'codex': legacy_redactor.parse_codex_jsonl,
+                     'claude': legacy_redactor.parse_claude_jsonl,
+                     'opencode': legacy_redactor.parse_opencode_json}[args.format]
+        _, old_events = parser_fn(args.input, domain_only=args.domain_only)
+        legacy_redactor.compute_retries(old_events)
+        if args.format == 'opencode':
+            if not old_events:
+                raise ValueError('没有识别到 OpenCode 工具事件。请检查文件格式。')
+            events, skipped = parse_legacy(old_events, [old_events[0]['session_hash']]), 0
+        else:
+            events, skipped = parse_raw(args.input, args.format)
+            calls = [e for e in events if e['event_type'] == 'tool_call']
+            # Match only when both parsers found the same ordered tool calls.
+            matches = len(calls) == len(old_events) and all(
+                call['timestamp'] == (old.get('timestamp') or None)
+                and call['tool_category'] == category(old.get('tool_name', ''))
+                for call, old in zip(calls, old_events))
+            if matches:
+                for call, old in zip(calls, old_events):
+                    call['legacy_metadata'] = old.copy()
+            elif old_events:
+                print('注意：两种解析器的工具调用未完全匹配；旧工具结果完整保存在独立 JSON，未猜测逐条关联。')
+        write_output(args.output, events, args.format, skipped, old_events)
 
 
 if __name__ == '__main__':
