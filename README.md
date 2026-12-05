@@ -20,7 +20,9 @@ Claude Code 将 `--format codex` 换为 `--format claude`。OpenCode 支持旧�
 
 ### 回放并补充访谈信息
 
-一次运行即在 `events.json` 和 `timeline.html` 中保留可识别的消息正文，无需逐条勾选。打开时间线后，可以填写题目、负责部分与结果，补充手动编辑、询问队友等日志外动作并下载 `interview-notes.json`。附件字段只记名称，不读取或打包文件；页面不会上传信息，刷新或关闭前请下载备注。
+一次运行即生成 `collaboration-trace.zip`，内含 `events.json`、`timeline.html`、`trace_events_redacted.json` 和 `trace_summary.md`；其中事件和时间线保留可识别的消息正文，无需逐条勾选。输出目录同时保留这四份独立文件供检查。
+
+打开时间线后，可以填写题目、负责部分与结果，补充手动编辑、询问队友等日志外动作。填写后点击“下载包含备注的 ZIP”，浏览器会在本机生成包含上述四份文件及 `interview-notes.json` 的新压缩包；最初自动生成的 ZIP 不会自动更新。附件字段只记名称，不读取或打包附件文件，附件需另行提供。页面不会上传信息，刷新或关闭前请下载。
 
 对话正文可能含代码、账号、凭据或他人信息，不是匿名材料。请先确认参与者同意分享所选会话范围；研究者和参与者在分享前检查 `events.json`、`timeline.html`、旧格式输出和备注。工具不会自动过滤消息中的敏感信息。
 

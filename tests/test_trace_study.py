@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +33,11 @@ class ExportTests(unittest.TestCase):
                 old = json.loads((out / 'trace_events_redacted.json').read_text())
                 self.assertEqual(call['legacy_metadata'], old[0])
                 self.assertTrue((out / 'trace_summary.md').is_file())
+                with zipfile.ZipFile(out / 'collaboration-trace.zip') as archive:
+                    self.assertIsNone(archive.testzip())
+                    self.assertEqual(set(archive.namelist()), {'events.json', 'timeline.html', 'trace_events_redacted.json', 'trace_summary.md'})
+                    for member in archive.namelist():
+                        self.assertEqual(archive.read(member), (out / member).read_bytes())
                 messages = [e['message_text'] for e in data['events'] if 'message_text' in e]
                 self.assertTrue(any(('示例：' in m or 'synthetic private' in m) for m in messages))
                 for filename in ('events.json', 'timeline.html'):
@@ -61,6 +67,8 @@ class ExportTests(unittest.TestCase):
             self.assertIsNone(data['events'][0]['related_event'])
             self.assertEqual(data['events'][0]['legacy_metadata'], json.loads(source.read_text())[0])
             self.assertEqual(json.loads((root / 'export' / 'trace_events_redacted.json').read_text()), [json.loads(source.read_text())[0]])
+            with zipfile.ZipFile(root / 'export' / 'collaboration-trace.zip') as archive:
+                self.assertEqual(json.loads(archive.read('trace_events_redacted.json')), [json.loads(source.read_text())[0]])
 
     def test_synthetic_search_keeps_old_source_and_query_fields(self):
         with tempfile.TemporaryDirectory() as temp:

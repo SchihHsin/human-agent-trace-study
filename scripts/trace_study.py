@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import sys
+import zipfile
 from collections import Counter
 from pathlib import Path
 import legacy_redactor
@@ -172,19 +173,29 @@ def write_output(out, events, source, skipped, old_events, scanned_files=1, mess
                'sessions': sorted(set(e['session'] for e in events)), 'events': events}
     encoded = json.dumps(payload, ensure_ascii=False, indent=2)
     (out / 'events.json').write_text(encoded + '\n', encoding='utf-8')
-    (out / 'trace_events_redacted.json').write_text(json.dumps(old_events, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    old_json = json.dumps(old_events, ensure_ascii=False, indent=2) + '\n'
+    (out / 'trace_events_redacted.json').write_text(old_json, encoding='utf-8')
     try:
         summary = legacy_redactor.render_markdown(old_events, scanned_files, len({e['session_hash'] for e in old_events}))
     except KeyError:
         summary = '# 工具调用摘要\n\n既有输入缺少生成旧版统计所需的字段；原有事件已逐项保留在 JSON 中，不能补造缺失值。\n'
     (out / 'trace_summary.md').write_text(summary, encoding='utf-8')
     template = (ROOT / 'scripts' / 'timeline.html').read_text(encoding='utf-8')
+    zip_script = (ROOT / 'scripts' / 'zip.js').read_text(encoding='utf-8')
     # Escape HTML-significant characters even though all fields are whitelisted.
     embedded = encoded.replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-    (out / 'timeline.html').write_text(template.replace('__EVENTS_JSON__', embedded), encoding='utf-8')
+    bundle = json.dumps({'trace_events_redacted.json': old_json, 'trace_summary.md': summary}, ensure_ascii=False)
+    bundle = bundle.replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
+    page = template.replace('__EVENTS_JSON__', embedded).replace('__BUNDLE_JSON__', bundle).replace('__ZIP_SCRIPT__', zip_script)
+    (out / 'timeline.html').write_text(page, encoding='utf-8')
+    archive_path = out / 'collaboration-trace.zip'
+    with zipfile.ZipFile(archive_path, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
+        for name in ('events.json', 'timeline.html', 'trace_events_redacted.json', 'trace_summary.md'):
+            archive.write(out / name, arcname=name)
     print(f'已生成 {len(events)} 条事件，{len(payload["sessions"])} 个会话：{out}')
     if skipped:
         print(f'未识别或跳过 {skipped} 条记录；请核对覆盖情况。')
+    print(f'已自动打包：{archive_path}')
     print('导出包含未脱敏对话正文；请参与者确认分享范围并检查全部文件。')
 
 

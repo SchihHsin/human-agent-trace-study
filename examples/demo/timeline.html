@@ -8,8 +8,8 @@
 <div class="overview"><strong>赛题信息</strong><p>填写愿意分享的内容；当前导出的会话均关联到这项任务。</p><label>赛题或任务名称 <input id="task-name" type="text"></label> <label>负责部分 <input id="task-role" type="text"></label> <label>任务结果 <input id="task-outcome" type="text"></label></div>
 <div class="overview"><strong>补充未记录的动作</strong><p>例如自己改了参数、问了队友或手动运行测试。附件可填写已单独准备分享的文件名；页面不会读取或上传文件。</p><label>大概时间或位置 <input id="manual-time" type="text"></label> <label>谁做的 <input id="manual-actor" type="text"></label><label>发生了什么 <input id="manual-detail" type="text"></label> <label>备注来源 <select id="manual-source"><option value="participant_recall">参与者回忆</option><option value="participant_artifact">参与者展示的材料</option><option value="researcher_interpretation">研究者解释</option><option value="unknown">不确定</option></select></label> <label>相关截图或文件名（可选）<input id="manual-attachment" type="text"></label> <button id="add-manual" type="button">添加一条</button><ul id="manual-list"></ul></div>
 <div class="overview"><strong>对话记录</strong><p>这份时间线和事件 JSON 包含所选会话中可识别的消息正文。请在分享前确认参与者同意并检查文件。</p></div>
-<div class="toolbar"><label for="session">查看会话</label><select id="session"><option value="all">全部会话</option></select><button id="download" type="button">下载研究记录 JSON</button></div>
-<p class="hint">填写内容暂存在当前页面；刷新或关闭前请先下载。不要填写不方便分享的内容。</p><div id="events"></div>
+<div class="toolbar"><label for="session">查看会话</label><select id="session"><option value="all">全部会话</option></select><button id="download-zip" type="button">下载包含备注的 ZIP</button><button id="download" type="button">仅下载研究记录 JSON</button></div>
+<p class="hint">脚本已生成包含轨迹的 ZIP；填写备注后，点击上方按钮下载包含备注的新 ZIP。填写内容暂存在当前页面，刷新或关闭前请先下载。</p><div id="events"></div>
 </main><script id="data" type="application/json">{
   "schema_version": "1.1",
   "source_type": "codex",
@@ -107,8 +107,34 @@
       "message_text": "示例：我会检查错误并调整实现。"
     }
   ]
-}</script><script>
+}</script><script id="bundle-data" type="application/json">{"trace_events_redacted.json": "[\n  {\n    \"tool_source\": \"codex\",\n    \"session_hash\": \"6f5c217a\",\n    \"timestamp\": \"2026-01-01T08:00:02Z\",\n    \"tool_name\": \"exec_command\",\n    \"cmd_bin\": \"custom_cmd\",\n    \"interaction_channel\": \"agent_to_local_env\",\n    \"resource_category\": \"local_env_tool\",\n    \"target_domain\": \"\",\n    \"target_url_redacted\": \"\",\n    \"search_query\": \"\",\n    \"result_domains\": [],\n    \"result_urls\": [],\n    \"status\": \"error\",\n    \"http_status\": \"\",\n    \"error_category\": \"cmd_or_runtime_error\",\n    \"response_bytes\": 37,\n    \"duration_ms\": 4000,\n    \"step_index\": 1,\n    \"session_step\": 1,\n    \"retry_seq\": 0\n  }\n]\n", "trace_summary.md": "# Agent 资源检索与工具调用脱敏统计（Trace Summary）\n\n- 扫描日志文件数：`1` · 纳入会话数：`1` · 工具调用总次数：`1`\n- 脱敏口径：严格白名单提取（**不含**代码正文、Prompt 内容、本地用户名路径与 URL 查询参数）。\n\n## 一、按资源载体统计（成功 / 失败 / 空返与拦截 / 耗时 / 重试）\n\n| 资源载体 | 总调用 | 成功 | 报错失败 | 空返/拦截 | 成功率 | 平均耗时 | 连续重试 |\n| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| 本地环境与工具（Bash/读写等） | 1 | 0 | 1 | 0 | 0% | 4.0s | 0 |\n\n### 交互通道分布（谁在自动访问资源）\n\n- **AI 助手操作本地环境（编译 / 跑测 / 读写）**：`1` 次\n\n## 二、外部资源回传失败/受阻原因分布\n\n- 本次导出的外部资源调用中未检测到显式失败或空返记录。\n\n## 三、高频访问域名 Top 10\n\n- 未检测到带明确 URL 的外部网页访问记录。\n\n## 四、按会话维度汇总（同一会话内的检索与成败概览）\n\n| 会话 ID | 客户端 | 日期 | 外部调用 | 昇腾官网 | GitHub/GitCode | 搜索 | 失败/空返 | 最大连试 |\n| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| `6f5c217a` | `codex` | 2026-01-01 | 0 | 0 | 0 | 0 | 0 | 0 |\n\n## 五、外部资源交互脱敏明细（按会话与步序还原，供人工核验）\n\n- 本次导出无外部资源交互明细。\n"}</script><script>// Build a local, uncompressed ZIP with UTF-8 names. No network or libraries.
+function makeZip(files) {
+  const encoder = new TextEncoder(), local = [], central = [];
+  let offset = 0;
+  function u16(v, n) { v.push(n & 255, (n >>> 8) & 255); }
+  function u32(v, n) { u16(v, n & 65535); u16(v, (n >>> 16) & 65535); }
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) { crc ^= byte; for (let i=0;i<8;i++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1)); }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  for (const [name, text] of Object.entries(files)) {
+    const filename = encoder.encode(name), data = encoder.encode(text), crc = crc32(data), header = [];
+    u32(header,0x04034b50);u16(header,20);u16(header,0x0800);u16(header,0);u16(header,0);u16(header,0x21);
+    u32(header,crc);u32(header,data.length);u32(header,data.length);u16(header,filename.length);u16(header,0);
+    local.push(new Uint8Array(header), filename, data);
+    const entry=[];u32(entry,0x02014b50);u16(entry,20);u16(entry,20);u16(entry,0x0800);u16(entry,0);u16(entry,0);u16(entry,0x21);
+    u32(entry,crc);u32(entry,data.length);u32(entry,data.length);u16(entry,filename.length);u16(entry,0);u16(entry,0);u16(entry,0);u16(entry,0);u32(entry,0);u32(entry,offset);
+    central.push(new Uint8Array(entry),filename);offset += header.length+filename.length+data.length;
+  }
+  const centralSize=central.reduce((n,p)=>n+p.length,0),end=[];
+  u32(end,0x06054b50);u16(end,0);u16(end,0);u16(end,Object.keys(files).length);u16(end,Object.keys(files).length);u32(end,centralSize);u32(end,offset);u16(end,0);
+  return new Blob([...local,...central,new Uint8Array(end)],{type:'application/zip'});
+}
+</script><script>
+const timelineSource='<!doctype html>\n'+document.documentElement.outerHTML;
 const data=JSON.parse(document.getElementById('data').textContent), list=document.getElementById('events'), select=document.getElementById('session');
+const bundleFiles=JSON.parse(document.getElementById('bundle-data').textContent);
 const labels={user_message:'开发者发送消息',assistant_message:'Agent 发送消息',tool_call:'Agent 调用工具',tool_result:'工具返回结果',tool_event:'工具调用记录'};
 const toolLabels={search:'搜索',fetch:'获取资料',shell:'终端 / 执行',edit:'文件编辑',read:'读取文件',other:'其他工具'};
 const statusLabels={success:'旧记录标记为成功',error:'记录标记为错误或受阻',unknown:'结果未知'};
@@ -119,5 +145,10 @@ function render(){list.replaceChildren();for(const e of data.events){if(select.v
 if(typeof e.message_text==='string'){const msg=document.createElement('pre');msg.textContent=e.message_text;msg.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f6;padding:12px;border-radius:8px;font:inherit';content.append(msg)}
 const sourceLabel=document.createElement('label');sourceLabel.textContent='备注来源 ';const source=document.createElement('select');for(const [value,label] of [['participant_recall','参与者回忆'],['participant_artifact','参与者展示的材料'],['researcher_interpretation','研究者解释'],['unknown','不确定']]){const option=document.createElement('option');option.value=value;option.textContent=label;source.append(option)}source.value=notes[e.id]?.evidence||'unknown';source.addEventListener('change',()=>{notes[e.id]={text:area.value,evidence:source.value}});sourceLabel.append(source);const label=document.createElement('label');label.textContent='回放备注：目标、判断依据、下一步或不确定之处';const area=document.createElement('textarea');area.value=notes[e.id]?.text||'';area.addEventListener('input',()=>notes[e.id]={text:area.value,evidence:source.value});label.append(area);content.append(sourceLabel,label);card.append(meta,content);list.append(card)}}
 document.getElementById('add-manual').addEventListener('click',()=>{const get=id=>document.getElementById(id).value.trim();const detail=get('manual-detail');if(!detail)return;const entry={id:`manual-${manualEvents.length+1}`,position:get('manual-time'),actor:get('manual-actor'),description:detail,evidence:get('manual-source'),attachment_reference:get('manual-attachment')};manualEvents.push(entry);const li=document.createElement('li');li.textContent=`${entry.id} · ${entry.actor||'参与方未知'} · ${detail}`;document.getElementById('manual-list').append(li);document.getElementById('manual-detail').value='';document.getElementById('manual-attachment').value=''});
-select.addEventListener('change',render);document.getElementById('download').addEventListener('click',()=>{const entries=Object.entries(notes).filter(([,v])=>v.text.trim()).map(([event_id,v])=>({event_id,text:v.text,evidence:v.evidence}));const task={name:document.getElementById('task-name').value.trim(),role:document.getElementById('task-role').value.trim(),outcome:document.getElementById('task-outcome').value.trim(),sessions:data.sessions};const blob=new Blob([JSON.stringify({schema_version:'1.1',task,notes:entries,manual_events:manualEvents},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='interview-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});render();
+function notesJson(){const entries=Object.entries(notes).filter(([,v])=>v.text.trim()).map(([event_id,v])=>({event_id,text:v.text,evidence:v.evidence}));const task={name:document.getElementById('task-name').value.trim(),role:document.getElementById('task-role').value.trim(),outcome:document.getElementById('task-outcome').value.trim(),sessions:data.sessions};return JSON.stringify({schema_version:'1.1',task,notes:entries,manual_events:manualEvents},null,2)}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+select.addEventListener('change',render);
+document.getElementById('download').addEventListener('click',()=>download(new Blob([notesJson()],{type:'application/json'}),'interview-notes.json'));
+document.getElementById('download-zip').addEventListener('click',()=>download(makeZip({'events.json':document.getElementById('data').textContent+'\n','timeline.html':timelineSource,...bundleFiles,'interview-notes.json':notesJson()}),'collaboration-trace-with-notes.zip'));
+render();
 </script></body></html>
