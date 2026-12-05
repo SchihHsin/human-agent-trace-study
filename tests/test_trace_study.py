@@ -75,6 +75,29 @@ class ExportTests(unittest.TestCase):
             self.assertIn('example.org', details['result_domains'])
             self.assertEqual(details['duration_ms'], 1000)
 
+    def test_private_review_is_explicit_and_escapes_message_content(self):
+        for fmt in ('codex', 'claude'):
+            with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as temp:
+                out = Path(temp) / 'export'
+                result = self.run_cli('raw', '--format', fmt, '--input', ROOT / 'examples' / f'{fmt}-synthetic.jsonl', '--output', out, '--review-messages')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                review = out / 'message-review-private.html'
+                self.assertTrue(review.is_file())
+                self.assertEqual(review.stat().st_mode & 0o777, 0o600)
+                self.assertIn('synthetic private', review.read_text())
+                for name in ('events.json', 'timeline.html', 'trace_events_redacted.json', 'trace_summary.md'):
+                    self.assertNotIn('synthetic private', (out / name).read_text())
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / 'in.jsonl'
+            source.write_text(json.dumps({'type':'response_item', 'payload':{'type':'message', 'role':'user', 'content':[{'type':'input_text','text':'</script><script>alert(1)</script>'}]}}))
+            result = self.run_cli('raw', '--format', 'codex', '--input', source, '--output', root / 'out', '--review-messages')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            content = (root / 'out' / 'message-review-private.html').read_text()
+            self.assertNotIn('</script><script>alert(1)</script>', content)
+            self.assertIn('\\u003c/script\\u003e', content)
+
     def test_opencode_single_tool_event_preserves_original_fields(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

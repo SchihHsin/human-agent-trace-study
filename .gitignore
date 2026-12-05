@@ -4,3 +4,5 @@ trace_export/
 exports/
 *.local.json
 .DS_Store
+message-review-private.html
+interview-notes.json
