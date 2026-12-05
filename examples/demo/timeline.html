@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>协作轨迹回放</title><style>
+:root{color-scheme:light;--ink:#202a35;--muted:#627080;--line:#dce3e8;--accent:#285f57}*{box-sizing:border-box}body{margin:0;background:#f5f7f8;color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:1080px;margin:auto;padding:44px 24px}h1{font-size:28px;margin:0 0 8px}p{color:var(--muted);margin:0 0 16px}.overview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin:24px 0}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0}select,button,textarea{font:inherit}button,select{border:1px solid #cbd5d9;background:#fff;border-radius:8px;padding:8px 12px}button{cursor:pointer;background:#245e55;color:#fff;border-color:#245e55}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #85b8ac}#events{display:grid;gap:12px}.event{display:grid;grid-template-columns:156px 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#e9f3f0;color:#285f57;font-size:12px}.event h2{font-size:17px;margin:5px 0}.event p{margin:3px 0}.event label{display:block;color:#53616e;font-size:13px;margin-top:12px}.event textarea{display:block;width:100%;min-height:64px;padding:9px;border:1px solid #ccd6dd;border-radius:8px;resize:vertical}.hint{font-size:13px}@media(max-width:650px){main{padding:26px 16px}.event{grid-template-columns:1fr;gap:4px}}
+</style></head><body><main>
+<h1>协作轨迹回放</h1><p>选择关键事件，和参与者一起还原当时的目标、判断与下一步。</p>
+<div class="overview"><strong>阅读提示</strong><p>时间线只显示日志中可识别的记录。事件顺序不代表因果，工具返回也不代表任务完成。备注由人填写，请在分享前检查。</p><span id="summary"></span></div>
+<div class="toolbar"><label for="session">查看会话</label><select id="session"><option value="all">全部会话</option></select><button id="download" type="button">下载回放备注 JSON</button></div>
+<p class="hint">备注暂存在当前页面；刷新或关闭前请先下载。不要填写不方便分享的内容。</p><div id="events"></div>
+</main><script id="data" type="application/json">{
+  "schema_version": "1.0",
+  "source_type": "codex",
+  "coverage": {
+    "unrecognized_records": 0,
+    "limitations": [
+      "仅包含所选文件中可识别的事件",
+      "不包含消息正文、命令、代码、URL或人的内心判断",
+      "时间顺序不代表因果，缺失事件不等于未发生",
+      "工具结果状态仅记录显式错误，其余为未知"
+    ]
+  },
+  "sessions": [
+    "session-1"
+  ],
+  "events": [
+    {
+      "id": "e000001",
+      "session": "session-1",
+      "order": 1,
+      "timestamp": "2026-01-01T08:00:00Z",
+      "event_type": "user_message",
+      "tool_category": null,
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    },
+    {
+      "id": "e000002",
+      "session": "session-1",
+      "order": 2,
+      "timestamp": "2026-01-01T08:00:02Z",
+      "event_type": "tool_call",
+      "tool_category": "shell",
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    },
+    {
+      "id": "e000003",
+      "session": "session-1",
+      "order": 3,
+      "timestamp": "2026-01-01T08:00:06Z",
+      "event_type": "tool_result",
+      "tool_category": null,
+      "status": "unknown",
+      "related_event": "e000002",
+      "evidence": "log"
+    },
+    {
+      "id": "e000004",
+      "session": "session-1",
+      "order": 4,
+      "timestamp": "2026-01-01T08:01:00Z",
+      "event_type": "user_message",
+      "tool_category": null,
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    },
+    {
+      "id": "e000005",
+      "session": "session-1",
+      "order": 5,
+      "timestamp": "2026-01-01T08:01:02Z",
+      "event_type": "assistant_message",
+      "tool_category": null,
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    }
+  ]
+}</script><script>
+const data=JSON.parse(document.getElementById('data').textContent), list=document.getElementById('events'), select=document.getElementById('session');
+const labels={user_message:'开发者发送消息',assistant_message:'Agent 发送消息',tool_call:'Agent 调用工具',tool_result:'工具返回结果',tool_event:'工具调用记录'};
+const toolLabels={search:'搜索',fetch:'获取资料',shell:'终端 / 执行',edit:'文件编辑',read:'读取文件',other:'其他工具'};
+const statusLabels={success:'旧记录标记为成功',error:'记录标记为错误或受阻',unknown:'结果未知'};
+const notes={};
+document.getElementById('summary').textContent=`${data.sessions.length} 个会话 · ${data.events.length} 条事件 · 来源：${data.source_type}`;
+for(const s of data.sessions){const opt=document.createElement('option');opt.value=s;opt.textContent=s;select.append(opt)}
+function render(){list.replaceChildren();for(const e of data.events){if(select.value!=='all'&&select.value!==e.session)continue;const card=document.createElement('article');card.className='event';const meta=document.createElement('div');meta.className='meta';meta.textContent=`${e.session} · ${e.id}\n${e.timestamp||'时间未知'}`;meta.style.whiteSpace='pre-line';const content=document.createElement('div');const badge=document.createElement('span');badge.className='badge';badge.textContent=e.evidence==='legacy_extraction'?'既有脱敏提取':'会话记录';const title=document.createElement('h2');title.textContent=labels[e.event_type]||'未分类事件';const detail=document.createElement('p');detail.textContent=[e.tool_category&&toolLabels[e.tool_category],e.status&&statusLabels[e.status],e.related_event&&`关联 ${e.related_event}`].filter(Boolean).join(' · ');const sourceLabel=document.createElement('label');sourceLabel.textContent='备注来源 ';const source=document.createElement('select');for(const [value,label] of [['participant_recall','参与者回忆'],['participant_artifact','参与者展示的材料'],['researcher_interpretation','研究者解释'],['unknown','不确定']]){const option=document.createElement('option');option.value=value;option.textContent=label;source.append(option)}source.value=notes[e.id]?.evidence||'unknown';source.addEventListener('change',()=>{notes[e.id]={text:area.value,evidence:source.value}});sourceLabel.append(source);const label=document.createElement('label');label.textContent='回放备注：目标、判断依据、下一步或不确定之处';const area=document.createElement('textarea');area.value=notes[e.id]?.text||'';area.addEventListener('input',()=>notes[e.id]={text:area.value,evidence:source.value});label.append(area);content.append(badge,title,detail,sourceLabel,label);card.append(meta,content);list.append(card)}}
+select.addEventListener('change',render);document.getElementById('download').addEventListener('click',()=>{const entries=Object.entries(notes).filter(([,v])=>v.text.trim()).map(([event_id,v])=>({event_id,text:v.text,evidence:v.evidence}));const blob=new Blob([JSON.stringify({schema_version:'1.0',notes:entries},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='interview-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});render();
+</script></body></html>

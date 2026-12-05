@@ -1,0 +1,3 @@
+{"type":"user","timestamp":"2026-01-01T09:00:00Z","message":{"role":"user","content":"synthetic private user message"}}
+{"type":"assistant","timestamp":"2026-01-01T09:00:02Z","message":{"role":"assistant","content":[{"type":"text","text":"synthetic private response"},{"type":"tool_use","id":"tool-one","name":"Bash","input":{"command":"synthetic private command"}}]}}
+{"type":"user","timestamp":"2026-01-01T09:00:10Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tool-one","is_error":true,"content":"synthetic private error"}]}}

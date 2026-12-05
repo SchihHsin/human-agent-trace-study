@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+trace_export/
+exports/
+*.local.json
+.DS_Store

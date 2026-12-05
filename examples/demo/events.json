@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "source_type": "codex",
+  "coverage": {
+    "unrecognized_records": 0,
+    "limitations": [
+      "仅包含所选文件中可识别的事件",
+      "不包含消息正文、命令、代码、URL或人的内心判断",
+      "时间顺序不代表因果，缺失事件不等于未发生",
+      "工具结果状态仅记录显式错误，其余为未知"
+    ]
+  },
+  "sessions": [
+    "session-1"
+  ],
+  "events": [
+    {
+      "id": "e000001",
+      "session": "session-1",
+      "order": 1,
+      "timestamp": "2026-01-01T08:00:00Z",
+      "event_type": "user_message",
+      "tool_category": null,
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    },
+    {
+      "id": "e000002",
+      "session": "session-1",
+      "order": 2,
+      "timestamp": "2026-01-01T08:00:02Z",
+      "event_type": "tool_call",
+      "tool_category": "shell",
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    },
+    {
+      "id": "e000003",
+      "session": "session-1",
+      "order": 3,
+      "timestamp": "2026-01-01T08:00:06Z",
+      "event_type": "tool_result",
+      "tool_category": null,
+      "status": "unknown",
+      "related_event": "e000002",
+      "evidence": "log"
+    },
+    {
+      "id": "e000004",
+      "session": "session-1",
+      "order": 4,
+      "timestamp": "2026-01-01T08:01:00Z",
+      "event_type": "user_message",
+      "tool_category": null,
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    },
+    {
+      "id": "e000005",
+      "session": "session-1",
+      "order": 5,
+      "timestamp": "2026-01-01T08:01:02Z",
+      "event_type": "assistant_message",
+      "tool_category": null,
+      "status": null,
+      "related_event": null,
+      "evidence": "log"
+    }
+  ]
+}

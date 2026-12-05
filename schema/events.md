@@ -1,0 +1,19 @@
+# 事件格式 v1
+
+导出 JSON 顶层为 `schema_version`、`source_type`、`coverage`、`sessions`、`events`。一个事件包含：
+
+| 字段 | 含义 |
+| --- | --- |
+| `id` | 导出内稳定编号；无原始身份含义 |
+| `session` | 会话别名；不包含原始路径 |
+| `order` | 在该输入记录中观察到的顺序；并发调用可能交错 |
+| `timestamp` | 原始事件时间；缺失时为 null，不推断时区 |
+| `event_type` | `user_message`、`assistant_message`、`tool_call`、`tool_result`、`tool_event` |
+| `tool_category` | 安全白名单归类：search、fetch、shell、edit、read、other 或 null；不输出原始名称或参数 |
+| `status` | success、error、unknown 或 null；仅在已有明确标志时填写 |
+| `related_event` | 与其对应的调用事件编号，找不到时为 null |
+| `evidence` | `log` 或 `legacy_extraction`；不代表意图或研究解释 |
+
+旧版工具输出每条为工具调用汇总：时间通常是调用时间，结果和时间可能由提取脚本合并，无法恢复独立的结果发生时间；因此映射为 `tool_event`。旧版状态来自其启发式判断，并非人工验证。`coverage` 记录不支持的消息、隐式操作、缺失结果和格式版本；不推断任务完成、交接、责任或因果。
+
+HTML 允许本地填写访谈备注并下载为独立 JSON。备注来源可标记为参与者回忆、参与者展示的材料、研究者解释或不确定。备注和关联事件是参与者或研究者添加的内容，可能包含敏感信息，应人工检查；它们不会自动修改原始事件文件，也不会自动上传。
