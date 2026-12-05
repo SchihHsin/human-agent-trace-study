@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f4">
+  <meta name="description" content="CANN 挑战赛赛后 AI 协作开发短访谈现场指南。">
+  <title>CANN 挑战赛 · 赛后访谈指南</title>
+  <style>
+    :root{color-scheme:light;--ink:#182a2d;--muted:#5a6b6a;--soft:#83918e;--accent:#256b61;--paper:#f5f6f4;--line:#dfe6e2;--white:#fff;--tint:#e4f0eb}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}button{font:inherit}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #73afa1;outline-offset:3px}
+    .wrap{max-width:760px;margin:auto;padding:0 22px}.top{padding:16px 22px 14px}.brand{display:flex;align-items:center;gap:8px;color:#536762;font-size:12px;font-weight:700;letter-spacing:.06em}.brand i{display:block;width:8px;height:8px;border-radius:50%;background:#4a9280}
+    .hero{padding:29px 22px 36px}.eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.1em}.eyebrow:before{content:"";width:17px;height:2px;background:#65a393}h1{font-size:clamp(34px,8vw,53px);letter-spacing:-.055em;line-height:1.14;margin:14px 0 16px}h1 span{display:block;color:#607b71}.lede{max-width:580px;color:#536964;margin:0;font-size:15px}.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.pill{background:#e8eeeb;color:#49665c;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:650}
+    .nav-shell{position:sticky;top:0;z-index:5;background:#f5f6f4ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:10px 0}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;text-decoration:none;border-radius:999px;padding:6px 12px;color:#657671;font-size:13px;font-weight:650}.nav a.active{background:#214f47;color:white}
+    section{padding:46px 0;border-bottom:1px solid var(--line)}section:last-of-type{border:0}.section-kicker{color:#6a8d80;font-weight:700;font-size:11px;letter-spacing:.12em}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:15px}h2{font-size:26px;letter-spacing:-.04em;line-height:1.3;margin:8px 0 8px}.section-intro{color:var(--muted);font-size:14px;margin:0 0 22px}.timing{font-size:12px;font-weight:700;color:#688379;white-space:nowrap}
+    .path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:24px 0 22px}.path-item{background:#e6eeea;padding:13px 5px;text-align:center;border-radius:9px;font-size:13px;font-weight:700;color:#355e53}.path-item b{display:block;font-size:10px;color:#789188;margin-bottom:3px}.focus{padding:17px 19px;background:#dfece5;border-radius:12px;color:#315a4f;font-weight:650;font-size:15px}.focus small{display:block;font-size:12px;color:#67877b;font-weight:500;margin-bottom:4px}
+    .open{background:white;border:1px solid var(--line);border-radius:14px;padding:20px}.open .label,.mini-label{font-size:11px;color:#779088;letter-spacing:.08em;font-weight:700}.quote{font-size:17px;font-weight:650;line-height:1.65;margin:8px 0 0}.muted{font-size:13px;color:var(--muted);margin:10px 0 0}.questions{display:grid;gap:9px}.question{display:flex;gap:13px;background:white;border:1px solid #e5ebe7;border-radius:12px;padding:15px 16px}.num{flex:none;width:26px;height:26px;background:#e7f1ec;color:#397968;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}.qtitle{font-size:15px;font-weight:700;line-height:1.55}.qhint{font-size:13px;color:var(--muted);margin-top:3px}.question .qtext{min-width:0}
+    .spine{display:grid;gap:10px}.spine-item{position:relative;display:grid;grid-template-columns:48px 1fr;gap:14px;padding:18px;background:white;border:1px solid #e2e9e4;border-radius:13px}.stepno{font-size:12px;font-weight:700;letter-spacing:.08em;color:#77a08f}.stepno strong{display:block;font-size:22px;line-height:1.2;color:#477d6b;letter-spacing:-.04em}.spine-item h3{font-size:16px;margin:0;line-height:1.5}.spine-item p{color:var(--muted);font-size:13px;line-height:1.65;margin:4px 0 0}.probe{margin-top:16px;color:#48645a;background:#e8efeb;border-radius:12px;padding:15px 17px;font-size:14px}.probe b{display:block;font-size:12px;color:#729082;margin-bottom:4px}.choices{display:grid;gap:10px}.choice{background:white;border:1px solid #e2e9e4;border-radius:13px;padding:17px}.choice-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.choice h3{font-size:15px;margin:0}.tag{font-size:11px;color:#508274;background:#e5f1eb;border-radius:99px;padding:3px 8px;white-space:nowrap}.choice p{font-size:13px;color:var(--muted);margin:7px 0 0}
+    details{background:#fff;border:1px solid #e1e9e3;border-radius:13px;margin-top:12px;overflow:hidden}summary{cursor:pointer;list-style:none;padding:15px 17px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}summary::-webkit-details-marker{display:none}summary:after{content:"＋";color:#789288;font-size:18px;font-weight:400}details[open] summary:after{content:"−"}.details-body{padding:0 17px 17px;color:#536964;font-size:14px}.details-body p{margin:0 0 10px}.details-body p:last-child{margin-bottom:0}
+    .tool{background:#214f47;color:#fff;border-radius:15px;padding:21px;margin-top:14px}.tool .mini-label{color:#b4d5c7}.tool h3{font-size:17px;margin:5px 0 5px}.tool p{font-size:13px;color:#cde0d7;margin:0}.tool a{display:inline-block;margin-top:15px;color:white;font-size:13px;font-weight:700;text-decoration-thickness:1px;text-underline-offset:4px}.callout{font-size:12px;color:#71827c;margin:11px 1px 0}.prompt{white-space:pre-wrap;background:#f2f6f3;padding:14px;border-radius:9px;color:#385449;font-size:13px;line-height:1.75}.copy{border:0;border-radius:8px;color:white;background:#2a6b5f;padding:9px 13px;font-size:13px;cursor:pointer}.copy-status{font-size:12px;color:#53746a;margin-left:8px}
+    .deliver{display:grid;gap:8px}.deliver-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;background:#fff;border:1px solid #e2e9e4;border-radius:11px;padding:13px 15px}.tick{color:#448271;font-weight:700}.deliver-item small{display:block;color:#7b8983;font-size:12px}.note{background:#edf2ee;padding:16px 18px;border-radius:12px;color:#576f63;font-size:13px;margin-top:17px}.note b{color:#2d574c}
+    .footer{padding:25px 22px 38px;color:#84918b;font-size:12px}.backtop{float:right;color:#50796a;text-decoration:none}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(min-width:650px){.hero{padding:48px 22px 46px}section{padding:58px 0}.questions.two{grid-template-columns:1fr 1fr}.choices{grid-template-columns:repeat(2,1fr)}}@media(max-width:360px){.wrap{padding-left:17px;padding-right:17px}.path{gap:3px}.path-item{font-size:12px;padding:11px 3px}}
+  </style>
+</head>
+<body>
+  <header class="wrap top" id="top"><div class="brand"><i></i>CANN CHALLENGE · FIELD GUIDE</div></header>
+  <div class="wrap hero">
+    <div class="eyebrow">赛后短访谈 · 研究团队使用</div>
+    <h1>听懂一次<span>人和 AI 的协作</span></h1>
+    <p class="lede">邀请参赛者回顾一个真实的开发片段，了解他如何交办、判断和验证。现场把过程听明白，回来再整理分析。</p>
+    <div class="hero-meta"><span class="pill">赛后进行</span><span class="pill">每人约 10–15 分钟</span><span class="pill">一次访谈 · 一个片段</span></div>
+  </div>
+  <div class="nav-shell"><nav class="wrap nav" aria-label="访谈指南导航"><a href="#prepare">准备</a><a href="#start">开场</a><a href="#ask">核心提问</a><a href="#materials">收材料</a><a href="#handoff">交给我</a></nav></div>
+  <main class="wrap">
+    <section id="prepare"><div class="section-kicker">01 / BEFORE YOU START</div><div class="section-head"><h2>出发前，准备好这几样</h2></div><p class="section-intro">优先邀请比赛中实际使用过 AI 开发的参赛者。比赛结束后再开展访谈。</p>
+      <div class="questions">
+        <div class="question"><div class="num">1</div><div class="qtext"><div class="qtitle">录音工具与简短记录</div><div class="qhint">提前准备好记录方式；开始录音前征得同意。</div></div></div>
+        <div class="question"><div class="num">2</div><div class="qtext"><div class="qtitle">这份现场提问指南</div><div class="qhint">围绕一个片段，沿着“目标 → 行动 → 结果 → 判断 → 下一步”问。</div></div></div>
+        <div class="question"><div class="num">3</div><div class="qtext"><div class="qtitle">轨迹工具链接</div><div class="qhint">对方愿意分享时再介绍，不必在现场安装或导出。</div></div></div>
+      </div>
+      <div class="path" aria-label="访谈提问顺序"><div class="path-item"><b>01</b>目标</div><div class="path-item"><b>02</b>行动</div><div class="path-item"><b>03</b>结果</div><div class="path-item"><b>04</b>判断</div><div class="path-item"><b>05</b>下一步</div></div>
+      <div class="focus"><small>现场最重要的一句追问</small>“你看到什么，才决定这么做的？”</div>
+    </section>
+    <section id="start"><div class="section-kicker">02 / OPENING</div><div class="section-head"><h2>开场与背景</h2><span class="timing">约 2 分钟</span></div><p class="section-intro">说明访谈目的，请对方挑一段印象较深的经历。</p>
+      <div class="open"><div class="label">可以直接这样说</div><p class="quote">“你好！我们想了解大家在 CANN 挑战赛中怎么使用 AI 辅助开发。想请你回顾一小段真实经历，大概需要 10–15 分钟，方便聊一下吗？”</p><p class="muted">对方同意后，询问是否可以录音，用于后续整理。</p></div>
+      <div class="questions" style="margin-top:12px"><div class="question"><div class="num">1</div><div class="qtext"><div class="qtitle">“你在比赛中主要负责哪一部分？”</div></div></div><div class="question"><div class="num">2</div><div class="qtext"><div class="qtitle">“你用了什么 AI 工具，大概怎么用的？”</div></div></div><div class="question"><div class="num">3</div><div class="qtext"><div class="qtitle">“你负责的部分最后做到什么程度？”</div></div></div></div>
+    </section>
+    <section id="ask"><div class="section-kicker">03 / CORE INTERVIEW</div><div class="section-head"><h2>跟着一个片段往下问</h2><span class="timing">约 5–8 分钟</span></div><p class="section-intro">请他选一段印象深的过程：AI 帮上忙、遇到问题、自己介入或检查结果都可以。</p>
+      <div class="spine">
+        <div class="spine-item"><div class="stepno">STEP<strong>01</strong></div><div><h3>当时想完成什么？</h3><p>这一步的目标是什么？做到什么程度算完成？</p></div></div>
+        <div class="spine-item"><div class="stepno">STEP<strong>02</strong></div><div><h3>你和 AI 分别做了什么？</h3><p>你先做了什么？给 AI 什么信息？它接下来做了什么？</p></div></div>
+        <div class="spine-item"><div class="stepno">STEP<strong>03</strong></div><div><h3>结果怎么样？</h3><p>出现了什么输出、报错或测试结果？和预期一样吗？</p></div></div>
+        <div class="spine-item"><div class="stepno">STEP<strong>04</strong></div><div><h3>你为什么这样判断？</h3><p>你看到了什么，才决定继续、调整或自己介入？</p></div></div>
+        <div class="spine-item"><div class="stepno">STEP<strong>05</strong></div><div><h3>然后发生了什么？</h3><p>你自己处理了，还是又交给 AI 或队友？最后如何确认？</p></div></div>
+      </div>
+      <div class="probe"><b>顺着回答往下走</b>已经说清楚的不用重复问。对方讲到下一步时，再问一句“然后呢？”</div>
+      <details><summary>有时间时，再补问什么？</summary><div class="details-body"><p><b>知识来源：</b>“你或 AI 当时用了哪些资料？是你提供的，还是 AI 自己找到的？”</p><p><b>检查与验收：</b>“AI 说完成后，你看了什么，才觉得结果可以用？”</p><p><b>技术内容听不懂时：</b>“这部分我不太熟悉，你可以简单说一下，这一步在整个任务里是做什么的吗？”</p></div></details>
+      <details><summary>结束前，用一句话确认理解</summary><div class="details-body"><p>“我理解的是：你当时想做……，先让 AI……；看到……之后，你决定……；最后通过……确认结果。是这样吗？”</p></div></details>
+    </section>
+    <section id="materials"><div class="section-kicker">04 / AFTER THE CHAT</div><div class="section-head"><h2>结束前，问能否提供材料</h2><span class="timing">约 1 分钟</span></div><p class="section-intro">让参赛者自行决定能展示或分享哪些内容。有笔记或录音就可以开始整理。</p>
+      <div class="choices"><div class="choice"><div class="choice-head"><h3>访谈录音或你的笔记</h3><span class="tag">优先</span></div><p>记录参与者对任务、判断和后续处理的解释。</p></div><div class="choice"><div class="choice-head"><h3>关键对话与测试结果</h3><span class="tag">有则提供</span></div><p>对应刚才谈到的片段，可以是对话、报错或测试截图。</p></div><div class="choice"><div class="choice-head"><h3>协作轨迹 ZIP</h3><span class="tag">有则提供</span></div><p>包含会话消息、工具调用与原有 Trace 信息。</p></div><div class="choice"><div class="choice-head"><h3>代码改动与参考资料</h3><span class="tag">可选</span></div><p>如果有助于理解过程，可补充 diff、文档或 Skill。</p></div></div>
+      <div class="open" style="margin-top:13px"><div class="label">可以直接这样问</div><p class="quote" style="font-size:15px">“刚才这段有没有 AI 对话、测试结果或日志？如果方便，可以之后在自己电脑上导出；你检查后再决定分享什么。”</p></div>
+      <div class="tool"><div class="mini-label">LOCAL TOOL / 本地运行</div><h3>人—Agent 协作轨迹工具</h3><p>自动生成事件、时间线、原有 Trace 摘要和 ZIP。对方愿意提供时，可把工具地址和下面的提示词发给他。</p><a href="https://github.com/SchihHsin/human-agent-trace-study" target="_blank" rel="noopener noreferrer">打开 GitHub 仓库 ↗</a></div>
+      <details><summary>复制给参赛者的提示词</summary><div class="details-body"><p>请参与者在自己的 AI 工具中使用；需要选定具体会话文件。</p><div class="prompt" id="prompt">请使用 https://github.com/SchihHsin/human-agent-trace-study 中的 Skill，帮我在本机导出本次 CANN 挑战赛的 AI 协作轨迹。
+
+请协助我选定比赛任务对应的会话文件，然后运行本地脚本，将可识别的开发者消息、AI 回复、工具调用和 Trace 统计打包成 ZIP。
+
+请不要把原始会话内容读入 AI 对话上下文，也不要自动上传或发送文件。完成后告诉我 ZIP 的位置，我会自行检查并决定是否分享。</div><button class="copy" type="button" id="copy-prompt">复制提示词</button><span class="copy-status" id="copy-status" role="status" aria-live="polite"></span><p class="callout">当前原始会话一次处理一个文件；多个会话需要分别导出。导出包含未脱敏对话，请由参与者确认分享范围。</p></div></details>
+    </section>
+    <section id="handoff"><div class="section-kicker">05 / RESEARCH HANDOFF</div><div class="section-head"><h2>回来后，给我这些就行</h2></div><p class="section-intro">每人一份材料，有多少给多少；不用先自己画图或编码。</p>
+      <div class="deliver"><div class="deliver-item"><span class="tick">✓</span><div><b>逐字稿或访谈笔记</b><small>一段真实过程，以及你不确定的地方。</small></div></div><div class="deliver-item"><span class="tick">＋</span><div><b>轨迹 ZIP</b><small>参与者愿意导出时提供。</small></div></div><div class="deliver-item"><span class="tick">＋</span><div><b>对话、测试或报错截图</b><small>参与者同意分享时提供，可补充代码改动与资料。</small></div></div></div>
+      <details><summary>访谈笔记怎么记？</summary><div class="details-body"><p>负责部分、AI 工具、完成情况。</p><p>当时的目标 → 人做了什么 → AI 做了什么 → 结果如何 → 为什么介入或继续 → 最后怎样确认。</p><p>记下有哪些材料；不知道或记不清的地方标记“待确认”。</p></div></details>
+      <div class="note"><b>后续分析：</b>我会把事件顺序、人的判断、AI 行动和证据对齐，绘制时序图，并比较不同参赛者的协作方式。</div>
+    </section>
+  </main>
+  <footer class="wrap footer">CANN 挑战赛 · 赛后访谈指南 <a class="backtop" href="#top">回到顶部 ↑</a></footer>
+  <script>
+    const navLinks=[...document.querySelectorAll('.nav a')];
+    const sections=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
+    const updateNav=()=>{const marker=innerHeight*.3;let current=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=marker)current=i});navLinks.forEach((a,i)=>{a.classList.toggle('active',i===current);if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})};
+    addEventListener('scroll',updateNav,{passive:true});updateNav();
+    document.getElementById('copy-prompt').addEventListener('click',async()=>{const text=document.getElementById('prompt').textContent;const status=document.getElementById('copy-status');try{await navigator.clipboard.writeText(text);status.textContent='已复制'}catch(e){const selection=getSelection(),range=document.createRange();range.selectNodeContents(document.getElementById('prompt'));selection.removeAllRanges();selection.addRange(range);status.textContent='请选择文本并复制'}setTimeout(()=>status.textContent='',4000)});
+  </script>
+</body></html>
