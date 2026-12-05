@@ -1,5 +1,5 @@
-{"timestamp":"2026-01-01T08:00:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"synthetic private prompt must never be exported"}]}}
+{"timestamp":"2026-01-01T08:00:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"示例：请帮我实现并测试一个算子。"}]}}
 {"timestamp":"2026-01-01T08:00:02Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"private command\"}","call_id":"call-one"}}
 {"timestamp":"2026-01-01T08:00:06Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call-one","output":"Exit code: 1\nsynthetic private output"}}
-{"timestamp":"2026-01-01T08:01:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"synthetic private correction"}]}}
-{"timestamp":"2026-01-01T08:01:02Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"synthetic private answer"}]}}
+{"timestamp":"2026-01-01T08:01:00Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"示例：请检查刚才的测试错误。"}]}}
+{"timestamp":"2026-01-01T08:01:02Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"示例：我会检查错误并调整实现。"}]}}

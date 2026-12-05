@@ -13,7 +13,7 @@ class ExportTests(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, str(CLI), *map(str, args)], capture_output=True, text=True)
 
-    def test_raw_formats_do_not_export_content(self):
+    def test_raw_formats_export_messages_without_tool_arguments(self):
         for fmt in ('codex', 'claude'):
             with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as temp:
                 out = Path(temp) / 'export'
@@ -32,9 +32,12 @@ class ExportTests(unittest.TestCase):
                 old = json.loads((out / 'trace_events_redacted.json').read_text())
                 self.assertEqual(call['legacy_metadata'], old[0])
                 self.assertTrue((out / 'trace_summary.md').is_file())
+                messages = [e['message_text'] for e in data['events'] if 'message_text' in e]
+                self.assertTrue(any(('示例：' in m or 'synthetic private' in m) for m in messages))
                 for filename in ('events.json', 'timeline.html'):
                     content = (out / filename).read_text()
-                    self.assertNotIn('synthetic private', content)
+                    self.assertNotIn('synthetic private command', content)
+                    self.assertNotIn('synthetic private output', content)
                     self.assertNotIn('call-one', content)
                     self.assertNotIn('tool-one', content)
                 self.assertNotEqual(self.run_cli('raw', '--format', fmt, '--input', ROOT / 'examples' / f'{fmt}-synthetic.jsonl', '--output', out).returncode, 0)
@@ -75,26 +78,14 @@ class ExportTests(unittest.TestCase):
             self.assertIn('example.org', details['result_domains'])
             self.assertEqual(details['duration_ms'], 1000)
 
-    def test_private_review_is_explicit_and_escapes_message_content(self):
-        for fmt in ('codex', 'claude'):
-            with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as temp:
-                out = Path(temp) / 'export'
-                result = self.run_cli('raw', '--format', fmt, '--input', ROOT / 'examples' / f'{fmt}-synthetic.jsonl', '--output', out, '--review-messages')
-                self.assertEqual(result.returncode, 0, result.stderr)
-                review = out / 'message-review-private.html'
-                self.assertTrue(review.is_file())
-                self.assertEqual(review.stat().st_mode & 0o777, 0o600)
-                self.assertIn('synthetic private', review.read_text())
-                for name in ('events.json', 'timeline.html', 'trace_events_redacted.json', 'trace_summary.md'):
-                    self.assertNotIn('synthetic private', (out / name).read_text())
-
+    def test_message_content_is_escaped_in_html(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source = root / 'in.jsonl'
             source.write_text(json.dumps({'type':'response_item', 'payload':{'type':'message', 'role':'user', 'content':[{'type':'input_text','text':'</script><script>alert(1)</script>'}]}}))
-            result = self.run_cli('raw', '--format', 'codex', '--input', source, '--output', root / 'out', '--review-messages')
+            result = self.run_cli('raw', '--format', 'codex', '--input', source, '--output', root / 'out')
             self.assertEqual(result.returncode, 0, result.stderr)
-            content = (root / 'out' / 'message-review-private.html').read_text()
+            content = (root / 'out' / 'timeline.html').read_text()
             self.assertNotIn('</script><script>alert(1)</script>', content)
             self.assertIn('\\u003c/script\\u003e', content)
 

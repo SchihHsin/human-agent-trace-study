@@ -1,11 +1,11 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "source_type": "codex",
   "coverage": {
     "unrecognized_records": 0,
     "limitations": [
       "仅包含所选文件中可识别的事件",
-      "不包含消息正文、完整命令、代码或人的内心判断；包含旧工具的来源、链接和检索词",
+      "消息正文原样保留，可能包含代码及其他敏感内容；工具参数和完整命令未另行导出",
       "时间顺序不代表因果，缺失事件不等于未发生",
       "工具结果状态仅记录显式错误，其余为未知"
     ]
@@ -23,7 +23,8 @@
       "tool_category": null,
       "status": null,
       "related_event": null,
-      "evidence": "log"
+      "evidence": "log",
+      "message_text": "示例：请帮我实现并测试一个算子。"
     },
     {
       "id": "e000002",
@@ -78,7 +79,8 @@
       "tool_category": null,
       "status": null,
       "related_event": null,
-      "evidence": "log"
+      "evidence": "log",
+      "message_text": "示例：请检查刚才的测试错误。"
     },
     {
       "id": "e000005",
@@ -89,7 +91,8 @@
       "tool_category": null,
       "status": null,
       "related_event": null,
-      "evidence": "log"
+      "evidence": "log",
+      "message_text": "示例：我会检查错误并调整实现。"
     }
   ]
 }

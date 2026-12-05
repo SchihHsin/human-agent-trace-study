@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 from collections import Counter
@@ -67,7 +66,7 @@ def message_text(content, allowed):
     return ''
 
 
-def parse_raw(path, fmt, review_messages=False):
+def parse_raw(path, fmt):
     events, pending, messages = [], {}, {}
     unsupported = 0
     session = 'session-1'
@@ -86,7 +85,7 @@ def parse_raw(path, fmt, review_messages=False):
             kind, role = p.get('type'), p.get('role')
             if kind == 'message' and role in ('user', 'assistant'):
                 ident = event(events, session, ts, f'{role}_message')
-                if review_messages and p.get('phase') != 'analysis':
+                if p.get('phase') != 'analysis':
                     txt = message_text(p.get('content'), ('input_text', 'output_text', 'text'))
                     if txt:
                         messages[ident] = txt
@@ -109,8 +108,7 @@ def parse_raw(path, fmt, review_messages=False):
             if isinstance(content, str):
                 if role in ('user', 'assistant') and content:
                     ident = event(events, session, ts, f'{role}_message')
-                    if review_messages:
-                        messages[ident] = content
+                    messages[ident] = content
                 continue
             if not isinstance(content, list):
                 unsupported += 1
@@ -119,8 +117,7 @@ def parse_raw(path, fmt, review_messages=False):
             has_message = any(isinstance(b, dict) and b.get('type') == 'text' for b in content)
             if has_message and role in ('user', 'assistant'):
                 ident = event(events, session, ts, f'{role}_message')
-                if review_messages:
-                    messages[ident] = message_text(content, ('text',))
+                messages[ident] = message_text(content, ('text',))
             for block in content:
                 if not isinstance(block, dict):
                     continue
@@ -160,13 +157,16 @@ def parse_legacy(data, selected):
     return events
 
 
-def write_output(out, events, source, skipped, old_events, scanned_files=1, review_messages=None):
+def write_output(out, events, source, skipped, old_events, scanned_files=1, messages=None):
     if out.exists():
         raise ValueError('输出目录已存在；请指定一个新的目录，避免覆盖文件。')
     out.mkdir(parents=True)
-    payload = {'schema_version': '1.0', 'source_type': source,
+    for e in events:
+        if messages and e['id'] in messages:
+            e['message_text'] = messages[e['id']]
+    payload = {'schema_version': '1.1', 'source_type': source,
                'coverage': {'unrecognized_records': skipped,
-                            'limitations': ['仅包含所选文件中可识别的事件', '不包含消息正文、完整命令、代码或人的内心判断；包含旧工具的来源、链接和检索词',
+                            'limitations': ['仅包含所选文件中可识别的事件', '消息正文原样保留，可能包含代码及其他敏感内容；工具参数和完整命令未另行导出',
                                             '时间顺序不代表因果，缺失事件不等于未发生',
                                             '旧工具状态是启发式判断' if source == 'legacy' else '工具结果状态仅记录显式错误，其余为未知']},
                'sessions': sorted(set(e['session'] for e in events)), 'events': events}
@@ -181,19 +181,11 @@ def write_output(out, events, source, skipped, old_events, scanned_files=1, revi
     template = (ROOT / 'scripts' / 'timeline.html').read_text(encoding='utf-8')
     # Escape HTML-significant characters even though all fields are whitelisted.
     embedded = encoded.replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-    (out / 'timeline.html').write_text(template.replace('__EVENTS_JSON__', embedded).replace('__REVIEW_MESSAGES__', '{}'), encoding='utf-8')
-    if review_messages is not None:
-        private_json = json.dumps(review_messages, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-        private_page = template.replace('__EVENTS_JSON__', embedded).replace('__REVIEW_MESSAGES__', private_json)
-        private_path = out / 'message-review-private.html'
-        # Private by default; it contains unredacted local conversation text.
-        with open(private_path, 'x', encoding='utf-8', opener=lambda p, flags: os.open(p, flags, 0o600)) as file:
-            file.write(private_page)
-        print('已生成含未脱敏对话的本机审阅页 message-review-private.html；请勿直接分享该文件。')
+    (out / 'timeline.html').write_text(template.replace('__EVENTS_JSON__', embedded), encoding='utf-8')
     print(f'已生成 {len(events)} 条事件，{len(payload["sessions"])} 个会话：{out}')
     if skipped:
         print(f'未识别或跳过 {skipped} 条记录；请核对覆盖情况。')
-    print('分享前请参与者检查全部文件，包括检索词、链接、时间和手写备注。')
+    print('导出包含未脱敏对话正文；请参与者确认分享范围并检查全部文件。')
 
 
 def main():
@@ -209,7 +201,6 @@ def main():
     raw.add_argument('--input', required=True, type=Path)
     raw.add_argument('--format', required=True, choices=('codex', 'claude', 'opencode'))
     raw.add_argument('--domain-only', action='store_true', help='沿用旧工具选项，仅保留目标链接域名')
-    raw.add_argument('--review-messages', action='store_true', help='额外生成包含原始对话正文的本机审阅页；需参与者明确选择')
     raw.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
     if args.mode == 'list':
@@ -227,8 +218,6 @@ def main():
         old_events = [e for e in data if str(e['session_hash']) in args.session]
         write_output(args.output, events, 'legacy', 0, old_events)
     else:
-        if args.format == 'opencode' and args.review_messages:
-            raise ValueError('OpenCode 对话正文审阅尚未支持；可以继续提取工具事件。')
         parser_fn = {'codex': legacy_redactor.parse_codex_jsonl,
                      'claude': legacy_redactor.parse_claude_jsonl,
                      'opencode': legacy_redactor.parse_opencode_json}[args.format]
@@ -239,7 +228,7 @@ def main():
                 raise ValueError('没有识别到 OpenCode 工具事件。请检查文件格式。')
             events, skipped, messages = parse_legacy(old_events, [old_events[0]['session_hash']]), 0, {}
         else:
-            events, skipped, messages = parse_raw(args.input, args.format, args.review_messages)
+            events, skipped, messages = parse_raw(args.input, args.format)
             calls = [e for e in events if e['event_type'] == 'tool_call']
             # Match only when both parsers found the same ordered tool calls.
             matches = len(calls) == len(old_events) and all(
@@ -251,7 +240,7 @@ def main():
                     call['legacy_metadata'] = old.copy()
             elif old_events:
                 print('注意：两种解析器的工具调用未完全匹配；旧工具结果完整保存在独立 JSON，未猜测逐条关联。')
-        write_output(args.output, events, args.format, skipped, old_events, review_messages=messages if args.review_messages else None)
+        write_output(args.output, events, args.format, skipped, old_events, messages=messages)
 
 
 if __name__ == '__main__':

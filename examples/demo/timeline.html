@@ -7,17 +7,17 @@
 <div class="overview"><strong>阅读提示</strong><p>时间线只显示日志中可识别的记录。事件顺序不代表因果，工具返回也不代表任务完成。备注由人填写，请在分享前检查。</p><span id="summary"></span></div>
 <div class="overview"><strong>赛题信息</strong><p>填写愿意分享的内容；当前导出的会话均关联到这项任务。</p><label>赛题或任务名称 <input id="task-name" type="text"></label> <label>负责部分 <input id="task-role" type="text"></label> <label>任务结果 <input id="task-outcome" type="text"></label></div>
 <div class="overview"><strong>补充未记录的动作</strong><p>例如自己改了参数、问了队友或手动运行测试。附件可填写已单独准备分享的文件名；页面不会读取或上传文件。</p><label>大概时间或位置 <input id="manual-time" type="text"></label> <label>谁做的 <input id="manual-actor" type="text"></label><label>发生了什么 <input id="manual-detail" type="text"></label> <label>备注来源 <select id="manual-source"><option value="participant_recall">参与者回忆</option><option value="participant_artifact">参与者展示的材料</option><option value="researcher_interpretation">研究者解释</option><option value="unknown">不确定</option></select></label> <label>相关截图或文件名（可选）<input id="manual-attachment" type="text"></label> <button id="add-manual" type="button">添加一条</button><ul id="manual-list"></ul></div>
-<div id="private-warning" class="overview" hidden><strong>本机对话审阅页</strong><p>此文件包含完整的未脱敏对话，留在参与者本机；请勿直接分享此页面。只有勾选并检查过的消息，才会进入手动下载的研究记录。可直接编辑文本去除不愿分享的内容。</p></div>
+<div class="overview"><strong>对话记录</strong><p>这份时间线和事件 JSON 包含所选会话中可识别的消息正文。请在分享前确认参与者同意并检查文件。</p></div>
 <div class="toolbar"><label for="session">查看会话</label><select id="session"><option value="all">全部会话</option></select><button id="download" type="button">下载研究记录 JSON</button></div>
 <p class="hint">填写内容暂存在当前页面；刷新或关闭前请先下载。不要填写不方便分享的内容。</p><div id="events"></div>
 </main><script id="data" type="application/json">{
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "source_type": "codex",
   "coverage": {
     "unrecognized_records": 0,
     "limitations": [
       "仅包含所选文件中可识别的事件",
-      "不包含消息正文、完整命令、代码或人的内心判断；包含旧工具的来源、链接和检索词",
+      "消息正文原样保留，可能包含代码及其他敏感内容；工具参数和完整命令未另行导出",
       "时间顺序不代表因果，缺失事件不等于未发生",
       "工具结果状态仅记录显式错误，其余为未知"
     ]
@@ -35,7 +35,8 @@
       "tool_category": null,
       "status": null,
       "related_event": null,
-      "evidence": "log"
+      "evidence": "log",
+      "message_text": "示例：请帮我实现并测试一个算子。"
     },
     {
       "id": "e000002",
@@ -90,7 +91,8 @@
       "tool_category": null,
       "status": null,
       "related_event": null,
-      "evidence": "log"
+      "evidence": "log",
+      "message_text": "示例：请检查刚才的测试错误。"
     },
     {
       "id": "e000005",
@@ -101,21 +103,21 @@
       "tool_category": null,
       "status": null,
       "related_event": null,
-      "evidence": "log"
+      "evidence": "log",
+      "message_text": "示例：我会检查错误并调整实现。"
     }
   ]
-}</script><script id="private-messages" type="application/json">{}</script><script>
+}</script><script>
 const data=JSON.parse(document.getElementById('data').textContent), list=document.getElementById('events'), select=document.getElementById('session');
 const labels={user_message:'开发者发送消息',assistant_message:'Agent 发送消息',tool_call:'Agent 调用工具',tool_result:'工具返回结果',tool_event:'工具调用记录'};
 const toolLabels={search:'搜索',fetch:'获取资料',shell:'终端 / 执行',edit:'文件编辑',read:'读取文件',other:'其他工具'};
 const statusLabels={success:'旧记录标记为成功',error:'记录标记为错误或受阻',unknown:'结果未知'};
-const notes={},selectedMessages={},manualEvents=[],privateMessages=JSON.parse(document.getElementById('private-messages').textContent);
-if(Object.keys(privateMessages).length)document.getElementById('private-warning').hidden=false;
+const notes={},manualEvents=[];
 document.getElementById('summary').textContent=`${data.sessions.length} 个会话 · ${data.events.length} 条事件 · 来源：${data.source_type}`;
 for(const s of data.sessions){const opt=document.createElement('option');opt.value=s;opt.textContent=s;select.append(opt)}
 function render(){list.replaceChildren();for(const e of data.events){if(select.value!=='all'&&select.value!==e.session)continue;const card=document.createElement('article');card.className='event';const meta=document.createElement('div');meta.className='meta';meta.textContent=`${e.session} · ${e.id}\n${e.timestamp||'时间未知'}`;meta.style.whiteSpace='pre-line';const content=document.createElement('div');const badge=document.createElement('span');badge.className='badge';badge.textContent=e.evidence==='legacy_extraction'?'既有脱敏提取':'会话记录';const title=document.createElement('h2');title.textContent=labels[e.event_type]||'未分类事件';const detail=document.createElement('p');detail.textContent=[e.tool_category&&toolLabels[e.tool_category],e.status&&statusLabels[e.status],e.related_event&&`关联 ${e.related_event}`].filter(Boolean).join(' · ');content.append(badge,title,detail);if(e.legacy_metadata){const panel=document.createElement('details');const summary=document.createElement('summary');summary.textContent='查看来源、检索与调用详情';panel.append(summary);const fields={tool_name:'工具',resource_category:'资源类别',interaction_channel:'交互通道',target_domain:'目标域名',target_url_redacted:'目标链接',search_query:'搜索词',result_domains:'结果域名',result_urls:'结果链接',status:'旧工具状态',error_category:'错误类别',http_status:'HTTP 状态',duration_ms:'耗时（毫秒）',response_bytes:'返回字节',retry_seq:'连续调用标记'};for(const [key,label] of Object.entries(fields)){const value=e.legacy_metadata[key];if(value===undefined||value===null||value===''||(Array.isArray(value)&&!value.length))continue;const row=document.createElement('p');row.textContent=`${label}：${Array.isArray(value)?value.join('、'):value}`;row.style.overflowWrap='anywhere';panel.append(row)}content.append(panel)}
-if(Object.hasOwn(privateMessages,e.id)){const msgLabel=document.createElement('label');msgLabel.textContent='本机消息正文（可编辑后选择分享）';const msg=document.createElement('textarea');msg.value=selectedMessages[e.id]?.text??privateMessages[e.id];msg.addEventListener('input',()=>{selectedMessages[e.id]={text:msg.value,selected:check.checked}});msgLabel.append(msg);const checkLabel=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.checked=selectedMessages[e.id]?.selected||false;check.addEventListener('change',()=>{selectedMessages[e.id]={text:msg.value,selected:check.checked}});checkLabel.append(check,document.createTextNode(' 已检查，愿意分享这条消息'));content.append(msgLabel,checkLabel)}
+if(typeof e.message_text==='string'){const msg=document.createElement('pre');msg.textContent=e.message_text;msg.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f6;padding:12px;border-radius:8px;font:inherit';content.append(msg)}
 const sourceLabel=document.createElement('label');sourceLabel.textContent='备注来源 ';const source=document.createElement('select');for(const [value,label] of [['participant_recall','参与者回忆'],['participant_artifact','参与者展示的材料'],['researcher_interpretation','研究者解释'],['unknown','不确定']]){const option=document.createElement('option');option.value=value;option.textContent=label;source.append(option)}source.value=notes[e.id]?.evidence||'unknown';source.addEventListener('change',()=>{notes[e.id]={text:area.value,evidence:source.value}});sourceLabel.append(source);const label=document.createElement('label');label.textContent='回放备注：目标、判断依据、下一步或不确定之处';const area=document.createElement('textarea');area.value=notes[e.id]?.text||'';area.addEventListener('input',()=>notes[e.id]={text:area.value,evidence:source.value});label.append(area);content.append(sourceLabel,label);card.append(meta,content);list.append(card)}}
 document.getElementById('add-manual').addEventListener('click',()=>{const get=id=>document.getElementById(id).value.trim();const detail=get('manual-detail');if(!detail)return;const entry={id:`manual-${manualEvents.length+1}`,position:get('manual-time'),actor:get('manual-actor'),description:detail,evidence:get('manual-source'),attachment_reference:get('manual-attachment')};manualEvents.push(entry);const li=document.createElement('li');li.textContent=`${entry.id} · ${entry.actor||'参与方未知'} · ${detail}`;document.getElementById('manual-list').append(li);document.getElementById('manual-detail').value='';document.getElementById('manual-attachment').value=''});
-select.addEventListener('change',render);document.getElementById('download').addEventListener('click',()=>{const entries=Object.entries(notes).filter(([,v])=>v.text.trim()).map(([event_id,v])=>({event_id,text:v.text,evidence:v.evidence}));const messages=Object.entries(selectedMessages).filter(([,v])=>v.selected&&v.text.trim()).map(([event_id,v])=>({event_id,text:v.text,evidence:'participant_selected_message'}));const task={name:document.getElementById('task-name').value.trim(),role:document.getElementById('task-role').value.trim(),outcome:document.getElementById('task-outcome').value.trim(),sessions:data.sessions};const blob=new Blob([JSON.stringify({schema_version:'1.1',task,notes:entries,selected_messages:messages,manual_events:manualEvents},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='interview-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});render();
+select.addEventListener('change',render);document.getElementById('download').addEventListener('click',()=>{const entries=Object.entries(notes).filter(([,v])=>v.text.trim()).map(([event_id,v])=>({event_id,text:v.text,evidence:v.evidence}));const task={name:document.getElementById('task-name').value.trim(),role:document.getElementById('task-role').value.trim(),outcome:document.getElementById('task-outcome').value.trim(),sessions:data.sessions};const blob=new Blob([JSON.stringify({schema_version:'1.1',task,notes:entries,manual_events:manualEvents},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='interview-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});render();
 </script></body></html>
