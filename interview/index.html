@@ -19,6 +19,7 @@
     .tool{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:21px;margin-top:14px}.tool .mini-label{color:var(--muted)}.tool h3{font-size:17px;margin:5px 0 5px}.tool p{font-size:13px;color:var(--muted);margin:0}.tool a{display:inline-block;margin-top:15px;color:var(--ink);font-size:13px;font-weight:700;text-decoration-thickness:1px;text-underline-offset:4px}.callout{font-size:12px;color:var(--muted);margin:11px 1px 0}.prompt{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);padding:14px;border-radius:8px;color:var(--ink);font-size:13px;line-height:1.75}.copy{border:0;border-radius:8px;color:var(--white);background:var(--primary);padding:9px 13px;font-size:13px;cursor:pointer}.copy:hover{background:var(--primary-hover)}.copy-status{font-size:12px;color:var(--success);margin-left:8px}
     .deliver{display:grid;gap:8px}.deliver-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:13px 15px}.tick{color:var(--success);font-weight:700}.deliver-item small{display:block;color:var(--muted);font-size:12px}.note{background:var(--surface);border:1px solid var(--line);padding:16px 18px;border-radius:12px;color:var(--muted);font-size:13px;margin-top:17px}.note b{color:var(--ink)}
     .footer{padding:25px 22px 38px;color:var(--soft);font-size:12px}.backtop{float:right;color:var(--muted);text-decoration:none}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(min-width:650px){.hero{padding:48px 22px 46px}section{padding:58px 0}.questions.two{grid-template-columns:1fr 1fr}.choices{grid-template-columns:repeat(2,1fr)}}@media(max-width:360px){.wrap{padding-left:17px;padding-right:17px}}
+    .basis-list{display:grid;gap:10px}.basis-item{padding:16px 18px;background:var(--white);border:1px solid var(--line);border-radius:12px}.basis-item h3{font-size:15px;line-height:1.5;margin:0 0 5px}.basis-item p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}.basis-takeaway{margin-top:12px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.75}.basis-takeaway p{margin:0}.basis-takeaway p+p{margin-top:10px}.basis-takeaway b{color:var(--ink)}
   </style>
 </head>
 <body>
@@ -29,8 +30,16 @@
     <p class="lede">我会邀请参赛者回顾一个真实的开发片段，按发生顺序了解目标、行动、结果、判断和后续处理。先听对方讲，再在关键节点追问。</p>
     <div class="hero-meta"><span class="pill">赛后进行</span><span class="pill">每人约 10–15 分钟</span><span class="pill">一次访谈 · 一个片段</span></div>
   </div>
-  <div class="nav-shell"><nav class="wrap nav" aria-label="访谈指南导航"><a href="#start">开场</a><a href="#ask">核心提问</a><a href="#materials">收材料</a><a href="#handoff">整理材料</a></nav></div>
+  <div class="nav-shell"><nav class="wrap nav" aria-label="访谈指南导航"><a href="#basis">研究依据</a><a href="#start">开场</a><a href="#ask">核心提问</a><a href="#materials">收材料</a><a href="#handoff">整理材料</a></nav></div>
   <main class="wrap">
+    <section id="basis"><div class="section-kicker">RESEARCH CONTEXT / 研究依据</div><div class="section-head"><h2>这次访谈从哪里出发</h2></div><p class="section-intro">根据已有访谈、日志与时序图，继续了解真实开发中的人—Agent 协作过程。</p>
+      <div class="basis-list">
+        <div class="basis-item"><h3>6 位开发者的 AI Coding 访谈</h3><p>已有访谈呈现了不同协作方式：有人自己细化任务、逐轮检查 AI 输出，也有人给出目标后让 AI 自主执行。开发者还谈到了验证、报错与资料使用。</p></div>
+        <div class="basis-item"><h3>3 位学生的脱敏 Trace 记录</h3><p>工具调用记录提供了检索、访问资源和本地操作等过程线索，可与访谈互相参照；原有脱敏记录不包含完整的人机对话或人的判断。</p></div>
+        <div class="basis-item"><h3>已有的人—AI 协作时序图</h3><p>时序图把开发者、Agent、资料来源和本机工具串在一起，为梳理交接与知识流动提供了框架。其中检索环节有实测依据，完整开发流程包含重建，仍需真实案例补充。</p></div>
+      </div>
+      <div class="basis-takeaway"><p><b>还需要补充：</b>在同一个真实开发片段里，把开发者和 AI 各自做了什么、出现什么结果、开发者依据什么作出判断，以及后续如何处理与验证对应起来。</p><p><b>所以这次这样问：</b>赛后请参赛者回顾一个具体片段，沿“目标 → 行动 → 结果 → 判断 → 下一步”追问；如对方愿意，再结合对话、测试结果或轨迹材料核对。</p></div>
+    </section>
     <section id="start"><div class="section-kicker">01 / OPENING</div><div class="section-head"><h2>开场与背景</h2><span class="timing">约 2 分钟</span></div><p class="section-intro">我先说明访谈目的并征得同意，再请对方挑一段印象较深的经历。</p>
       <div class="open"><div class="label">可以直接这样说</div><p class="quote">“你好！我们想了解大家在 CANN 挑战赛中怎么使用 AI 辅助开发。想请你回顾一小段真实经历，大概需要 10–15 分钟，方便聊一下吗？”</p><p class="muted">对方同意后，询问是否可以录音，用于后续整理。</p></div>
       <div class="questions" style="margin-top:12px"><div class="question"><div class="num">1</div><div class="qtext"><div class="qtitle">“你在比赛中主要负责哪一部分？”</div></div></div><div class="question"><div class="num">2</div><div class="qtext"><div class="qtitle">“你用了什么 AI 工具，大概怎么用的？”</div></div></div><div class="question"><div class="num">3</div><div class="qtext"><div class="qtitle">“你负责的部分最后做到什么程度？”</div></div></div></div>
